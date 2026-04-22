@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useId, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useId, useMemo, useCallback } from 'react';
 import { useCRM } from '@/context/CRMContext';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -105,6 +105,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({ dealId, isOpen
   const [isEditingValue, setIsEditingValue] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editValue, setEditValue] = useState('');
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const saveStatusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isDrafting, setIsDrafting] = useState(false);
@@ -350,10 +352,24 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({ dealId, isOpen
     }
   };
 
+  const showSaved = useCallback(() => {
+    if (saveStatusTimerRef.current) clearTimeout(saveStatusTimerRef.current);
+    setSaveStatus('saving');
+    saveStatusTimerRef.current = setTimeout(() => {
+      setSaveStatus('saved');
+      saveStatusTimerRef.current = setTimeout(() => setSaveStatus('idle'), 1800);
+    }, 300);
+  }, []);
+
+  useEffect(() => () => {
+    if (saveStatusTimerRef.current) clearTimeout(saveStatusTimerRef.current);
+  }, []);
+
   const saveTitle = () => {
     if (editTitle) {
       updateDeal(deal.id, { title: editTitle });
       setIsEditingTitle(false);
+      showSaved();
     }
   };
 
@@ -361,6 +377,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({ dealId, isOpen
     if (editValue) {
       updateDeal(deal.id, { value: Number(editValue) });
       setIsEditingValue(false);
+      showSaved();
     }
   };
 
@@ -391,6 +408,16 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({ dealId, isOpen
           <div className="bg-slate-50 dark:bg-black/20 border-b border-slate-200 dark:border-white/10 p-6 shrink-0">
             <div className="flex justify-between items-start mb-6">
               <div className="flex-1 mr-8">
+                <div className="flex items-center gap-2 mb-0.5">
+                  {!isEditingTitle && saveStatus !== 'idle' && (
+                    <span
+                      className={`text-xs transition-opacity duration-500 ${saveStatus === 'saving' ? 'text-slate-400 opacity-100' : 'text-emerald-500 opacity-100'} ${saveStatus === 'saved' ? 'animate-pulse' : ''}`}
+                      aria-live="polite"
+                    >
+                      {saveStatus === 'saving' ? 'Salvando...' : '✓ Salvo'}
+                    </span>
+                  )}
+                </div>
                 {isEditingTitle ? (
                   <div className="flex gap-2 mb-1">
                     <input

@@ -4,6 +4,7 @@ import { DealView } from '@/types';
 import { Building2, Hourglass, Trophy, XCircle } from 'lucide-react';
 import { ActivityStatusIcon } from './ActivityStatusIcon';
 import { priorityAriaLabelPtBr } from '@/lib/utils/priority';
+import { getLeadScore, leadScoreConfig } from '@/lib/utils/leadScore';
 
 interface DealCardProps {
   deal: DealView;
@@ -227,11 +228,22 @@ const DealCardComponent: React.FC<DealCardProps> = ({
         ))}
       </div>
 
-      <h4
-        className={`text-sm font-bold font-display leading-snug mb-0.5 ${isRotting ? 'text-slate-600 dark:text-slate-400' : 'text-slate-900 dark:text-white'}`}
-      >
-        {deal.title}
-      </h4>
+      <div className={`flex items-start gap-1.5 mb-0.5 ${isRotting ? 'text-slate-600 dark:text-slate-400' : 'text-slate-900 dark:text-white'}`}>
+        {!isClosed && (() => {
+          const score = getLeadScore(isRotting, activityStatus);
+          const conf = leadScoreConfig[score];
+          return (
+            <span
+              className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${conf.dotClass}`}
+              aria-label={conf.ariaLabel}
+              title={conf.label}
+            />
+          );
+        })()}
+        <h4 className="text-sm font-bold font-display leading-snug">
+          {deal.title}
+        </h4>
+      </div>
       <p className="text-xs text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1">
         <Building2 size={10} aria-hidden="true" /> {deal.companyName}
       </p>
