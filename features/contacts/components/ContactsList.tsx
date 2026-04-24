@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { Building2, Mail, Phone, Plus, Calendar, Pencil, Trash2, Globe, MoreHorizontal, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { Contact, Company, ContactSortableColumn } from '@/types';
 import { StageBadge } from './ContactsStageTabs';
@@ -236,7 +237,12 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                                 {(contact.name || '?').charAt(0)}
                                             </button>
                                             <div>
-                                                <span className="font-semibold text-slate-900 dark:text-white block">{contact.name}</span>
+                                                <Link
+                                                  href={`/contacts/${contact.id}`}
+                                                  className="font-semibold text-slate-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                                                >
+                                                  {contact.name}
+                                                </Link>
                                             </div>
                                         </div>
                                     </td>
@@ -391,7 +397,12 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                                 );
                                             })()}
                                             <div>
-                                                <span className="font-semibold text-slate-900 dark:text-white block">{company.name}</span>
+                                                <Link
+                                                  href={`/contacts/companies/${company.id}`}
+                                                  className="font-semibold text-slate-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                                                >
+                                                  {company.name}
+                                                </Link>
                                                 {company.website && (
                                                     <a href={`https://${company.website}`} target="_blank" rel="noopener noreferrer" className="text-xs text-primary-500 hover:underline flex items-center gap-1">
                                                         <Globe size={10} /> {company.website}

@@ -266,28 +266,35 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                   ✓ Solte aqui!
                 </div>
               )}
-              {stageDeals.map(deal => (
-                <DealCard
-                  key={deal.id}
-                  deal={deal}
-                  isRotting={
-                    isDealRotting(deal) &&
-                    !deal.isWon &&
-                    !deal.isLost
-                  }
-                  activityStatus={getActivityStatus(deal)}
-                  isDragging={draggingId === deal.id}
-                  onDragStart={handleDragStart}
-                  onSelect={handleSelectDeal}
-                  // Performance: avoid passing openMenuId (string) to all cards.
-                  // Only 1–2 cards will flip `isMenuOpen` when the menu is toggled.
-                  isMenuOpen={openActivityMenuId === deal.id}
-                  setOpenMenuId={setOpenActivityMenuId}
-                  onQuickAddActivity={handleQuickAddActivity}
-                  setLastMouseDownDealId={setLastMouseDownDealId}
-                  onMoveToStage={onMoveDealToStage ? handleOpenMoveToStage : undefined}
-                />
-              ))}
+              {stageDeals.map(deal =>
+                deal.id === draggingId ? (
+                  // Ghost placeholder occupies the original slot during drag
+                  <div
+                    key={deal.id}
+                    className="h-[72px] rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/50 dark:bg-white/5 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <DealCard
+                    key={deal.id}
+                    deal={deal}
+                    isRotting={
+                      isDealRotting(deal) &&
+                      !deal.isWon &&
+                      !deal.isLost
+                    }
+                    activityStatus={getActivityStatus(deal)}
+                    isDragging={draggingId === deal.id}
+                    onDragStart={handleDragStart}
+                    onSelect={handleSelectDeal}
+                    isMenuOpen={openActivityMenuId === deal.id}
+                    setOpenMenuId={setOpenActivityMenuId}
+                    onQuickAddActivity={handleQuickAddActivity}
+                    setLastMouseDownDealId={setLastMouseDownDealId}
+                    onMoveToStage={onMoveDealToStage ? handleOpenMoveToStage : undefined}
+                  />
+                )
+              )}
             </div>
           </div>
         );

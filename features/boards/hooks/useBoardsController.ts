@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { celebrateWin } from '@/lib/utils/winCelebration';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { DealView, Board, CustomFieldDefinition } from '@/types';
 import {
@@ -514,6 +515,16 @@ export const useBoardsController = () => {
           deal,
           board: activeBoard,
           lifecycleStages,
+        }, {
+          onSuccess: (result) => {
+            if (result.isWon) {
+              celebrateWin(deal.value);
+              addToast(
+                `🎉 Negócio "${deal.title}" fechado!${deal.value ? ` R$ ${deal.value.toLocaleString('pt-BR')}` : ''}`,
+                'success'
+              );
+            }
+          },
         });
       }
     }

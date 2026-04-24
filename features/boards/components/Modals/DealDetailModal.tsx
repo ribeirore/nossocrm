@@ -38,6 +38,7 @@ import {
 import { StageProgressBar } from '../StageProgressBar';
 import { ActivityRow } from '@/features/activities/components/ActivityRow';
 import { formatPriorityPtBr } from '@/lib/utils/priority';
+import { celebrateWin } from '@/lib/utils/winCelebration';
 
 interface DealDetailModalProps {
   dealId: string | null;
@@ -511,6 +512,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({ dealId, isOpen
                         // 0. Check for "Stay in Stage" flag (Archive/Close in place)
                         if (dealBoard?.wonStayInStage) {
                           moveDeal(deal, deal.status, undefined, true, false);
+                          celebrateWin(deal.value);
                           onClose();
                           return;
                         }
@@ -518,6 +520,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({ dealId, isOpen
                         // 1. Check if board has explicit Won Stage configured
                         if (dealBoard?.wonStageId) {
                           moveDeal(deal, dealBoard.wonStageId);
+                          celebrateWin(deal.value);
                           onClose();
                           return;
                         }
@@ -537,6 +540,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({ dealId, isOpen
                           // Fallback: just mark as won without moving
                           updateDeal(deal.id, { isWon: true, isLost: false, closedAt: new Date().toISOString() });
                         }
+                        celebrateWin(deal.value);
                         onClose();
                       }}
                       className="px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded-lg font-bold text-sm shadow-sm flex items-center gap-2"
